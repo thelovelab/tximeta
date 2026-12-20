@@ -14,8 +14,28 @@ summarizeToGene.SummarizedExperiment <- function(object,
 
   assignRanges <- match.arg(assignRanges)
 
+  # objects from importData() + updateMetadata() have no txomeInfo,
+  # but may have `gene_id` in rowData: use this as tx2gene, and if
+  # there are rowRanges, derive gene ranges from the transcript ranges
+  useRowData <- is.null(metadata(object)$txomeInfo) &&
+    "gene_id" %in% colnames(rowData(object)) &&
+    !"tx2gene" %in% names(list(...))
+  if (useRowData) {
+    message("no `txomeInfo` in metadata: using rowData(object)$gene_id for tx2gene")
+    tx2gene <- rowDataTx2Gene(object)
+    if (!skipRanges && !is(object, "RangedSummarizedExperiment")) {
+      message("no rowRanges: returning un-ranged gene-level SummarizedExperiment")
+      skipRanges <- TRUE
+    }
+    if (!skipRanges) {
+      g <- geneRangesFromTxps(rowRanges(object), tx2gene)
+      message("gene ranges assigned by ",
+              if (assignRanges == "abundant") "isoform abundance" else "total range of isoforms")
+    }
+  }
+
   # some preparation of txdb etc for working on ranges
-  if (!skipRanges) {
+  if (!skipRanges && !useRowData) {
     missingMetadata(object, summarize=TRUE)
     txomeInfo <- metadata(object)$txomeInfo
     txdb <- getTxDb(txomeInfo)
@@ -61,7 +81,7 @@ summarizeToGene.SummarizedExperiment <- function(object,
     if (varReduce) stop("cannot calculate inferential variance without inferential replicates")
   }
 
-  if (skipRanges) {
+  if (skipRanges && !useRowData) {
     txi.gene <- summarizeToGene(object=txi, varReduce=varReduce, ...)
   } else {
     txi.gene <- summarizeToGene(object=txi, tx2gene=tx2gene, varReduce=varReduce, ...)
@@ -79,7 +99,12 @@ summarizeToGene.SummarizedExperiment <- function(object,
   if (!skipRanges) {
     # here do the same check/subset but with the gene-level
     # tximport assay matrices and gene ranges
-    assays <- checkAssays2Txps(assays, g)
+    if (useRowData) {
+      # genes dropped from `g` (see geneRangesFromTxps) are dropped here
+      assays <- lapply(assays, \(a) a[rownames(a) %in% names(g),,drop=FALSE])
+    } else {
+      assays <- checkAssays2Txps(assays, g)
+    }
     
     # TODO give a warning here if there are genes in TxDb not in Salmon index?
     g <- g[rownames(assays[["counts"]])]
@@ -103,8 +128,10 @@ summarizeToGene.SummarizedExperiment <- function(object,
     # (for the expressed genes)
     if (assignRanges == "abundant") {
       stopifnot(!is.null(rowRanges(object)))
-      iso_prop <- getIsoProps(tpm=assays(object)[["abundance"]],
-                              t2g=tx2gene)
+      tpm <- assays(object)[["abundance"]]
+      # transcripts without a gene in tx2gene are not used
+      tpm <- tpm[rownames(tpm) %in% tx2gene[,1],,drop=FALSE]
+      iso_prop <- getIsoProps(tpm=tpm, t2g=tx2gene)
       # order by the rowRanges of the outgoing object
       iso_prop <- iso_prop[names(g)]
       # remove unexpressed genes
@@ -168,7 +195,18 @@ summarizeToGene.SummarizedExperiment <- function(object,
 #' This function uses the tximport package to perform summarization,
 #' where a method is defined that works on simple lists.
 #'
-#' @param object a SummarizedExperiment produced by \code{tximeta}
+#' For objects produced by \code{importData()} and \code{updateMetadata()},
+#' which have no \code{metadata(object)$txomeInfo}, the \code{gene_id}
+#' column of \code{rowData(object)} is used as the transcript-to-gene
+#' mapping (transcripts with \code{NA} gene are not used), unless a
+#' \code{tx2gene} is provided. If the object has \code{rowRanges}
+#' (\code{updateMetadata(..., ranges=TRUE)}), gene ranges are derived from
+#' the transcript ranges, according to \code{assignRanges}; genes with
+#' transcripts on more than one chromosome or strand are dropped, with a warning.
+#' Otherwise an un-ranged SummarizedExperiment is returned.
+#'
+#' @param object a SummarizedExperiment produced by \code{tximeta},
+#' or by \code{importData()} followed by \code{updateMetadata()}
 #' @param assignRanges \code{"range"} or \code{"abundant"}, this argument
 #' controls the way that the \code{rowRanges} of the output object are assigned
 #' (note that this argument does not affect data aggregation at all).
@@ -204,6 +242,67 @@ summarizeToGene.SummarizedExperiment <- function(object,
 #' @export
 setMethod("summarizeToGene", signature(object="SummarizedExperiment"),
           summarizeToGene.SummarizedExperiment)
+
+# tx2gene from rowData(object)$gene_id, dropping transcripts with NA gene
+rowDataTx2Gene <- function(object) {
+  gene <- rowData(object)$gene_id
+  if (is(gene, "List")) {
+    if (any(lengths(gene) > 1)) {
+      stop("rowData(object)$gene_id has transcripts with more than one gene,
+  provide a `tx2gene` data.frame and set `skipRanges=TRUE`")
+    }
+    gene <- flattenSingleValuedLists(DataFrame(gene=gene))$gene
+  }
+  gene <- as.character(gene)
+  keep <- !is.na(gene)
+  if (!any(keep)) stop("rowData(object)$gene_id is NA for all transcripts")
+  if (!all(keep)) {
+    message(sum(!keep), " transcripts with NA gene_id are not used")
+  }
+  data.frame(TXNAME=rownames(object)[keep], GENEID=gene[keep])
+}
+
+# gene ranges as the total range of transcript ranges, per gene.
+# genes with transcripts on more than one chromosome or strand are dropped
+geneRangesFromTxps <- function(txps, tx2gene) {
+  # note: S4 dispatch of range() on GRanges/GRangesList is not reliable from
+  # package code (range is a primitive with an implicit generic), so the
+  # gene ranges are computed here from start/end/seqnames/strand
+  txps <- txps[tx2gene$TXNAME]
+  if (is(txps, "GRangesList")) {
+    # if addExons has been called, use the exon extent of each transcript
+    tx_start <- min(start(txps))
+    tx_end <- max(end(txps))
+    tx_seq <- as.character(unlist(unique(seqnames(txps))))
+    tx_strand <- as.character(unlist(unique(strand(txps))))
+  } else {
+    tx_start <- start(txps)
+    tx_end <- end(txps)
+    tx_seq <- as.character(seqnames(txps))
+    tx_strand <- as.character(strand(txps))
+  }
+  gene <- tx2gene$GENEID
+  # genes must have all transcripts on a single chromosome and strand
+  n_loc <- tapply(paste(tx_seq, tx_strand), gene, \(x) length(unique(x)))
+  ok <- names(n_loc)[n_loc == 1]
+  if (length(ok) < length(n_loc)) {
+    bad <- names(n_loc)[n_loc > 1]
+    warning(length(bad), " gene(s) with transcripts on more than one chromosome or strand ",
+            "are dropped from the output, e.g.: ", paste(head(bad, 3), collapse=", "))
+  }
+  first <- match(ok, gene)
+  g <- GenomicRanges::GRanges(
+    seqnames=tx_seq[first],
+    ranges=IRanges::IRanges(
+      start=tapply(tx_start, gene, min)[ok],
+      end=tapply(tx_end, gene, max)[ok]
+    ),
+    strand=tx_strand[first],
+    seqinfo=seqinfo(txps)
+  )
+  names(g) <- ok
+  g
+}
 
 getIsoProps <- function(tpm, t2g) {
     rownames(t2g) <- t2g[,1]

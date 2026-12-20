@@ -46,6 +46,8 @@ a \emph{SummarizedExperiment} with new \code{rowData},
 or a \emph{RangedSummarizedExperiment} with new metadata.
 List-type columns from the registries with at most one value per transcript
 (e.g. \code{gene_id} from a TxDb) are returned as atomic vectors.
+The output can be passed to \code{summarizeToGene()}, which will use
+the \code{gene_id} column for summarization.
 }
 \description{
 This function takes as input a \emph{SummarizedExperiment} as output by \code{importData()},

@@ -14,7 +14,8 @@
 )
 }
 \arguments{
-\item{object}{a SummarizedExperiment produced by \code{tximeta}}
+\item{object}{a SummarizedExperiment produced by \code{tximeta},
+or by \code{importData()} followed by \code{updateMetadata()}}
 
 \item{assignRanges}{\code{"range"} or \code{"abundant"}, this argument
 controls the way that the \code{rowRanges} of the output object are assigned
@@ -51,6 +52,17 @@ will automatically access the relevant TxDb (by either finding it
 in the BiocFileCache or by building it from an ftp location).
 This function uses the tximport package to perform summarization,
 where a method is defined that works on simple lists.
+}
+\details{
+For objects produced by \code{importData()} and \code{updateMetadata()},
+which have no \code{metadata(object)$txomeInfo}, the \code{gene_id}
+column of \code{rowData(object)} is used as the transcript-to-gene
+mapping (transcripts with \code{NA} gene are not used), unless a
+\code{tx2gene} is provided. If the object has \code{rowRanges}
+(\code{updateMetadata(..., ranges=TRUE)}), gene ranges are derived from
+the transcript ranges, according to \code{assignRanges}; genes with
+transcripts on more than one chromosome or strand are dropped, with a warning.
+Otherwise an un-ranged SummarizedExperiment is returned.
 }
 \examples{
 

@@ -1,5 +1,12 @@
 # tximeta 1.33.1
 
+* `summarizeToGene()` now works on the output of `importData()` +
+  `updateMetadata()`: with no `txomeInfo` in the metadata, the `gene_id`
+  column of `rowData` is used as `tx2gene` (transcripts with `NA` gene are
+  not used). If the object has `rowRanges`, gene ranges are derived from the
+  transcript ranges (`assignRanges="range"` or `"abundant"`); genes with
+  transcripts on more than one chromosome or strand are dropped with a
+  warning.
 * `updateMetadata()` now returns `gene_id` (and other single-valued list
   columns from TxDb-based matches) as a character vector rather than a
   `CharacterList`. Previously `data.frame(tx=..., gene=mcols(se)$gene_id)`

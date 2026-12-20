@@ -279,3 +279,89 @@ test_that("flattenSingleValuedLists() only flattens single-valued List columns",
   expect_identical(out$c, 1:3)
 
 })
+
+test_that("summarizeToGene() works on updateMetadata() output via rowData gene_id", {
+
+  bfcloc <- tempfile("bfc")
+  dir.create(bfcloc)
+  local_mocked_bindings(getBFCLoc = function() bfcloc)
+
+  library(GenomicRanges)
+  se <- makeMixedSE(paste0("t", 1:5))
+  gr <- GRanges(
+    c("chr1","chr1","chr2","chr1","chr3"),
+    IRanges(c(100, 500, 100, 2000, 100), width=c(200, 1000, 50, 100, 10)),
+    strand=c("+","+","-","+","+"),
+    gene_id=c("gB","gB","gA","gC",NA)
+  )
+  names(gr) <- paste0("t", 1:5)
+
+  # un-ranged: gene_id from rowData used as tx2gene
+  r <- suppressMessages(updateMetadata(se, txpData=gr))
+  g <- suppressMessages(summarizeToGene(r))
+  expect_equal(rownames(g), c("gA","gB","gC"))  # sorted, as rowsum
+  expect_equal(unname(assay(g, "counts")[,1]), c(3, 1 + 2, 4))
+  expect_false(is(g, "RangedSummarizedExperiment"))
+  # also with skipRanges=TRUE and no tx2gene
+  g2 <- suppressMessages(summarizeToGene(r, skipRanges=TRUE))
+  expect_equal(assay(g2, "counts"), assay(g, "counts"))
+
+  # equal to tximport with an explicit tx2gene
+  t2g <- data.frame(tx=rownames(r), gene=rowData(r)$gene_id)
+  t2g <- t2g[!is.na(t2g$gene),]
+  g3 <- suppressMessages(summarizeToGene(r, skipRanges=TRUE, tx2gene=t2g))
+  expect_equal(assay(g3, "counts"), assay(g, "counts"))
+  expect_equal(assay(g3, "length"), assay(g, "length"))
+
+  # ranged: gene ranges are the total range of the transcripts
+  r <- suppressMessages(updateMetadata(se, txpData=gr, ranges=TRUE))
+  g <- suppressMessages(summarizeToGene(r))
+  expect_s4_class(g, "RangedSummarizedExperiment")
+  expect_equal(names(rowRanges(g)), c("gA","gB","gC"))
+  expect_equal(start(rowRanges(g)), c(100, 100, 2000))
+  expect_equal(end(rowRanges(g)), c(149, 1499, 2099))
+  expect_equal(as.character(strand(rowRanges(g))), c("-","+","+"))
+  expect_equal(mcols(g)$tx_ids, CharacterList(gA="t3", gB=c("t1","t2"), gC="t4"))
+
+  # abundant: gene ranges from the most abundant isoform (t2 > t1)
+  g <- suppressMessages(summarizeToGene(r, assignRanges="abundant"))
+  expect_equal(start(rowRanges(g)["gB"]), 500)
+  expect_equal(mcols(g)["gB","isoform"], "t2")
+
+  # a gene spanning two chromosomes is dropped from the ranged output
+  gr2 <- gr
+  gene_id <- mcols(gr2)$gene_id
+  gene_id[3] <- "gB"
+  mcols(gr2)$gene_id <- gene_id
+  r <- suppressMessages(updateMetadata(se, txpData=gr2, ranges=TRUE))
+  expect_warning(
+    g <- suppressMessages(summarizeToGene(r)),
+    "more than one chromosome or strand"
+  )
+  expect_equal(rownames(g), "gC")
+
+  # no txomeInfo and no gene_id: informative error
+  expect_error(summarizeToGene(se), "gene_id")
+
+})
+
+test_that("geneRangesFromTxps() works on GRanges and GRangesList (addExons)", {
+
+  library(GenomicRanges)
+  t2g <- data.frame(TXNAME=c("t1","t2","t3"), GENEID=c("g1","g1","g2"))
+  grl <- GRangesList(
+    t1=GRanges("chr1", IRanges(c(100,300), width=50), strand="+"),
+    t2=GRanges("chr1", IRanges(c(500,900), width=50), strand="+"),
+    t3=GRanges("chr2", IRanges(10, width=5), strand="-")
+  )
+  g <- geneRangesFromTxps(grl, t2g)
+  expect_equal(names(g), c("g1","g2"))
+  expect_equal(start(g), c(100, 10))
+  expect_equal(end(g), c(949, 14))
+  # same result from the flattened transcript ranges
+  gr <- GRanges(c("chr1","chr1","chr2"), IRanges(c(100,500,10), c(349,949,14)),
+                strand=c("+","+","-"))
+  names(gr) <- c("t1","t2","t3")
+  expect_equal(geneRangesFromTxps(gr, t2g), g)
+
+})

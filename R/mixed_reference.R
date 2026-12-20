@@ -297,6 +297,8 @@ inspectDigests <- function(
 #' or a _RangedSummarizedExperiment_ with new metadata.
 #' List-type columns from the registries with at most one value per transcript
 #' (e.g. `gene_id` from a TxDb) are returned as atomic vectors.
+#' The output can be passed to `summarizeToGene()`, which will use
+#' the `gene_id` column for summarization.
 #'
 #' @examples
 #' 

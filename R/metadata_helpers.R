@@ -135,9 +135,9 @@ missingMetadata <- function(se, summarize=FALSE) {
   if (summarize) {
     msg <- paste0(msg, "
 
-  For summarizeToGene(), provide a `tx2gene` data.frame and set
-  `skipRanges=TRUE` (e.g. for updateMetadata() output, build `tx2gene`
-  from rownames(se) and rowData(se)$gene_id)")
+  summarizeToGene() can also use a `gene_id` column in rowData(se)
+  (e.g. added by updateMetadata()), or provide a `tx2gene` data.frame
+  and set `skipRanges=TRUE`")
   }
 
   if (is.null(metadata(se)$txomeInfo)) stop(msg)
