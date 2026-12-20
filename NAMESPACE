@@ -17,74 +17,110 @@ export(splitSE)
 export(tximeta)
 export(updateMetadata)
 exportMethods(summarizeToGene)
-importFrom(AnnotationDbi,dbconn)
-importFrom(AnnotationDbi,keys)
-importFrom(AnnotationDbi,loadDb)
-importFrom(AnnotationDbi,mapIds)
-importFrom(AnnotationDbi,saveDb)
-importFrom(AnnotationDbi,select)
-importFrom(AnnotationHub,AnnotationHub)
-importFrom(AnnotationHub,dbconn)
-importFrom(AnnotationHub,dbfile)
-importFrom(AnnotationHub,query)
-importFrom(BiocFileCache,BiocFileCache)
-importFrom(BiocFileCache,bfcadd)
-importFrom(BiocFileCache,bfccount)
-importFrom(BiocFileCache,bfcnew)
-importFrom(BiocFileCache,bfcquery)
-importFrom(BiocFileCache,bfcrpath)
-importFrom(Biostrings,"%in%")
-importFrom(Biostrings,readDNAStringSet)
-importFrom(DBI,dbDisconnect)
-importFrom(DBI,dbIsValid)
-importFrom(GenomicFeatures,cdsBy)
-importFrom(GenomicFeatures,exonsBy)
-importFrom(GenomicFeatures,genes)
-importFrom(GenomicFeatures,transcripts)
-importFrom(GenomicRanges,"end<-")
-importFrom(GenomicRanges,"start<-")
-importFrom(GenomicRanges,end)
-importFrom(GenomicRanges,seqnames)
-importFrom(GenomicRanges,start)
-importFrom(GenomicRanges,strand)
-importFrom(IRanges,CharacterList)
-importFrom(IRanges,LogicalList)
-importFrom(IRanges,NumericList)
+importFrom(AnnotationDbi,
+  dbconn,
+  keys,
+  loadDb,
+  mapIds,
+  saveDb,
+  select
+)
+importFrom(AnnotationHub,
+  AnnotationHub,
+  dbconn,
+  dbfile,
+  query
+)
+importFrom(BiocFileCache,
+  BiocFileCache,
+  bfcadd,
+  bfccount,
+  bfcnew,
+  bfcquery,
+  bfcrpath
+)
+importFrom(Biostrings,
+  "%in%",
+  readDNAStringSet
+)
+importFrom(DBI,
+  dbDisconnect,
+  dbIsValid
+)
+importFrom(GenomicFeatures,
+  cdsBy,
+  exonsBy,
+  genes,
+  transcripts
+)
+importFrom(GenomicRanges,
+  "end<-",
+  "start<-",
+  end,
+  seqnames,
+  start,
+  strand
+)
+importFrom(IRanges,
+  CharacterList,
+  LogicalList,
+  NumericList
+)
 importFrom(Matrix,sparseMatrix)
-importFrom(S4Vectors,"mcols<-")
-importFrom(S4Vectors,SimpleList)
-importFrom(S4Vectors,mcols)
-importFrom(S4Vectors,metadata)
-importFrom(S4Vectors,split)
-importFrom(Seqinfo,"genome<-")
-importFrom(Seqinfo,"seqinfo<-")
-importFrom(Seqinfo,Seqinfo)
-importFrom(Seqinfo,seqinfo)
-importFrom(Seqinfo,seqlengths)
-importFrom(Seqinfo,seqlevels)
-importFrom(SummarizedExperiment,"rowRanges<-")
-importFrom(SummarizedExperiment,SummarizedExperiment)
-importFrom(SummarizedExperiment,assay)
-importFrom(SummarizedExperiment,assayNames)
-importFrom(SummarizedExperiment,assays)
-importFrom(SummarizedExperiment,colData)
-importFrom(SummarizedExperiment,rowData)
-importFrom(SummarizedExperiment,rowRanges)
-importFrom(ensembldb,EnsDb)
-importFrom(ensembldb,ensDbFromGtf)
-importFrom(jsonlite,fromJSON)
-importFrom(jsonlite,toJSON)
-importFrom(methods,as)
-importFrom(methods,is)
+importFrom(S4Vectors,
+  "mcols<-",
+  SimpleList,
+  mcols,
+  metadata,
+  split
+)
+importFrom(Seqinfo,
+  "genome<-",
+  "seqinfo<-",
+  Seqinfo,
+  seqinfo,
+  seqlengths,
+  seqlevels
+)
+importFrom(SummarizedExperiment,
+  "rowRanges<-",
+  SummarizedExperiment,
+  assay,
+  assayNames,
+  assays,
+  colData,
+  rowData,
+  rowRanges
+)
+importFrom(ensembldb,
+  EnsDb,
+  ensDbFromGtf
+)
+importFrom(jsonlite,
+  fromJSON,
+  toJSON
+)
+importFrom(methods,
+  as,
+  is
+)
 importFrom(tibble,tibble)
-importFrom(tools,R_user_dir)
-importFrom(tools,file_ext)
-importFrom(txdbmaker,makeTxDbFromGFF)
-importFrom(txdbmaker,makeTxDbFromGRanges)
-importFrom(tximport,summarizeToGene)
-importFrom(tximport,tximport)
-importFrom(utils,head)
-importFrom(utils,menu)
-importFrom(utils,packageVersion)
-importFrom(utils,read.csv)
-importFrom(utils,read.delim)
+importFrom(tools,
+  R_user_dir,
+  file_ext
+)
+importFrom(txdbmaker,
+  makeTxDbFromGFF,
+  makeTxDbFromGRanges
+)
+importFrom(tximport,
+  summarizeToGene,
+  tximport
+)
+importFrom(utils,
+  head,
+  menu,
+  packageVersion,
+  read.csv,
+  read.delim
+)

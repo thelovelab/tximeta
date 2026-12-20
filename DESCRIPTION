@@ -36,4 +36,4 @@ Roxygen: list(markdown = TRUE)
 Encoding: UTF-8
 Config/Needs/website:
     r-lib/pkgdown
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.0
