@@ -238,6 +238,7 @@ summarizeToGene.SummarizedExperiment <- function(object,
 #' gse <- summarizeToGene(se)
 #'
 #' @importFrom tximport summarizeToGene
+#' @importFrom S4Vectors split
 #' 
 #' @export
 setMethod("summarizeToGene", signature(object="SummarizedExperiment"),
@@ -265,43 +266,21 @@ rowDataTx2Gene <- function(object) {
 # gene ranges as the total range of transcript ranges, per gene.
 # genes with transcripts on more than one chromosome or strand are dropped
 geneRangesFromTxps <- function(txps, tx2gene) {
-  # note: S4 dispatch of range() on GRanges/GRangesList is not reliable from
-  # package code (range is a primitive with an implicit generic), so the
-  # gene ranges are computed here from start/end/seqnames/strand
-  txps <- txps[tx2gene$TXNAME]
+  # if addExons has been called, flatten to transcript ranges
   if (is(txps, "GRangesList")) {
-    # if addExons has been called, use the exon extent of each transcript
-    tx_start <- min(start(txps))
-    tx_end <- max(end(txps))
-    tx_seq <- as.character(unlist(unique(seqnames(txps))))
-    tx_strand <- as.character(unlist(unique(strand(txps))))
-  } else {
-    tx_start <- start(txps)
-    tx_end <- end(txps)
-    tx_seq <- as.character(seqnames(txps))
-    tx_strand <- as.character(strand(txps))
+    txps <- unlist(range(txps))
   }
-  gene <- tx2gene$GENEID
-  # genes must have all transcripts on a single chromosome and strand
-  n_loc <- tapply(paste(tx_seq, tx_strand), gene, \(x) length(unique(x)))
-  ok <- names(n_loc)[n_loc == 1]
-  if (length(ok) < length(n_loc)) {
-    bad <- names(n_loc)[n_loc > 1]
-    warning(length(bad), " gene(s) with transcripts on more than one chromosome or strand ",
-            "are dropped from the output, e.g.: ", paste(head(bad, 3), collapse=", "))
+  txps <- txps[tx2gene$TXNAME]
+  mcols(txps) <- NULL
+  # note: requires S4Vectors::split, base::split would return a list
+  rngs <- range(split(txps, tx2gene$GENEID))
+  ok <- lengths(rngs) == 1
+  if (!all(ok)) {
+    warning(sum(!ok), " gene(s) with transcripts on more than one chromosome or strand ",
+            "are dropped from the output, e.g.: ",
+            paste(head(names(rngs)[!ok], 3), collapse=", "))
   }
-  first <- match(ok, gene)
-  g <- GenomicRanges::GRanges(
-    seqnames=tx_seq[first],
-    ranges=IRanges::IRanges(
-      start=tapply(tx_start, gene, min)[ok],
-      end=tapply(tx_end, gene, max)[ok]
-    ),
-    strand=tx_strand[first],
-    seqinfo=seqinfo(txps)
-  )
-  names(g) <- ok
-  g
+  unlist(rngs[ok])
 }
 
 getIsoProps <- function(tpm, t2g) {
