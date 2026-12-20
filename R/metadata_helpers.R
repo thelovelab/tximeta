@@ -125,18 +125,19 @@ updateTxpsSeqinfo <- function(txps, txomeInfo, skipSeqinfo) {
 
 missingMetadata <- function(se, summarize=FALSE) {
   msg <- "transcriptome metadata is missing: `metadata(se)$txomeInfo`
-  either: 
-    
-  (1) the object was not produced by tximeta.
-      Note that importData() is not supported yet, 
-      see updateMetadata() instead, or
-  (2) tximeta could not recognize the digest of the transcriptome.
-  
-  If (2), use a linkedTxome to provide the missing metadata and re-run tximeta()"
+  either:
+
+  (1) the object was not produced by tximeta(), e.g. it was produced
+      by importData(): use updateMetadata() to add transcript metadata, or
+  (2) tximeta could not recognize the digest of the transcriptome:
+      use a linkedTxome to provide the missing metadata and re-run tximeta()"
 
   if (summarize) {
     msg <- paste0(msg, "
-  or provide a `tx2gene` data.frame and set `skipRanges=TRUE`")
+
+  For summarizeToGene(), provide a `tx2gene` data.frame and set
+  `skipRanges=TRUE` (e.g. for updateMetadata() output, build `tx2gene`
+  from rownames(se) and rowData(se)$gene_id)")
   }
 
   if (is.null(metadata(se)$txomeInfo)) stop(msg)

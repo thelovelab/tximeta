@@ -166,3 +166,116 @@ test_that("mergeTxpDataIntoRowData() works with list-types from S4Vectors", {
   expect_identical(out3$fac, factor(c(NA,"x","y",NA)))
 
 })
+
+### offline tests of updateMetadata() / summarizeToGene() on importData()-like SE ###
+
+# a small SE shaped like importData() output, with the given annotated/novel digests
+makeMixedSE <- function(txps, annotated=strrep("a", 64), novel=strrep("b", 64)) {
+  d <- list(
+    annotated_transcripts_digest=list(sha256_digests=list(sha256_seqs=annotated)),
+    novel_transcripts_digest=list(sha256_digests=list(sha256_seqs=novel))
+  )
+  digest <- matrix(d, ncol=1, dimnames=list(names(d), "s1"))
+  n <- length(txps)
+  cts <- matrix(c(seq_len(n), 2 * seq_len(n)), ncol=2,
+                dimnames=list(txps, c("s1","s2")))
+  len <- matrix(1000, n, 2, dimnames=dimnames(cts))
+  abund <- t(t(cts / len) / colSums(cts / len)) * 1e6
+  SummarizedExperiment::SummarizedExperiment(
+    assays=list(counts=cts, abundance=abund, length=len),
+    metadata=list(quantInfo=list(digest=digest))
+  )
+}
+
+# a tiny GENCODE-style GTF: 2 genes, 3 transcripts
+writeTinyGTF <- function(file) {
+  attr <- function(g, t=NULL) {
+    paste0('gene_id "', g, '";',
+           if (!is.null(t)) paste0(' transcript_id "', t, '";'))
+  }
+  lines <- c(
+    paste("chr1","HAVANA","gene","1000","3000",".","+",".",attr("ENSG01.1"), sep="\t"),
+    paste("chr1","HAVANA","transcript","1000","2000",".","+",".",attr("ENSG01.1","ENST01.1"), sep="\t"),
+    paste("chr1","HAVANA","exon","1000","2000",".","+",".",attr("ENSG01.1","ENST01.1"), sep="\t"),
+    paste("chr1","HAVANA","transcript","1500","3000",".","+",".",attr("ENSG01.1","ENST02.1"), sep="\t"),
+    paste("chr1","HAVANA","exon","1500","3000",".","+",".",attr("ENSG01.1","ENST02.1"), sep="\t"),
+    paste("chr2","HAVANA","gene","5000","6000",".","-",".",attr("ENSG02.1"), sep="\t"),
+    paste("chr2","HAVANA","transcript","5000","6000",".","-",".",attr("ENSG02.1","ENST03.1"), sep="\t"),
+    paste("chr2","HAVANA","exon","5000","6000",".","-",".",attr("ENSG02.1","ENST03.1"), sep="\t")
+  )
+  writeLines(lines, file)
+}
+
+test_that("updateMetadata() works when the first index has no match", {
+
+  bfcloc <- tempfile("bfc")
+  dir.create(bfcloc)
+  local_mocked_bindings(getBFCLoc = function() bfcloc)
+
+  library(GenomicRanges)
+  se <- makeMixedSE(paste0("t", 1:4))
+
+  # neither digest is recognized, no txpData: SE returned unchanged
+  expect_message(out <- updateMetadata(se), "annotated: no transcript metadata found")
+  expect_equal(ncol(rowData(out)), 0L)
+  # only one message per unrecognized index
+  msgs <- capture_messages(updateMetadata(se))
+  expect_false(any(grepl("no matching transcripts", msgs)))
+
+  # txpData is used even though annotated/novel have no match
+  gr <- GRanges("chr1", IRanges(c(1, 101, 201), width=50),
+                gene_id=c("g1","g1","g2"))
+  names(gr) <- paste0("t", 1:3)
+  out <- updateMetadata(se, txpData=gr)
+  expect_equal(rowData(out)$gene_id, c("g1","g1","g2",NA))
+  expect_equal(rowData(out)$index, c("user","user","user",NA))
+
+  out <- updateMetadata(se, txpData=gr, ranges=TRUE)
+  expect_s4_class(out, "RangedSummarizedExperiment")
+  expect_equal(rownames(out), paste0("t", 1:3))
+
+})
+
+test_that("updateMetadata() returns atomic gene_id from a TxDb-based match", {
+
+  bfcloc <- tempfile("bfc")
+  dir.create(bfcloc)
+  local_mocked_bindings(getBFCLoc = function() bfcloc)
+
+  gtf <- file.path(bfcloc, "tiny.gtf")
+  writeTinyGTF(gtf)
+  digest <- strrep("c", 64)
+  suppressMessages(makeLinkedTxome(
+    digest=digest, indexName="tiny", source="LocalGENCODE",
+    organism="Homo sapiens", release="1", genome="GRCh38",
+    fasta="tiny.fa", gtf=gtf, write=FALSE
+  ))
+
+  se <- makeMixedSE(c("ENST01.1","ENST02.1","ENST03.1","novel1"), annotated=digest)
+  # (txdbmaker warns that the tiny GTF has no genome version)
+  out <- suppressWarnings(suppressMessages(updateMetadata(se)))
+  # TxDb gives gene_id as CharacterList, updateMetadata() flattens it
+  expect_type(rowData(out)$gene_id, "character")
+  expect_equal(rowData(out)$gene_id, c("ENSG01.1","ENSG01.1","ENSG02.1",NA))
+  expect_equal(rowData(out)$index, c("annotated","annotated","annotated",NA))
+
+  # natural next step: tx2gene from rowData
+  t2g <- data.frame(tx=rownames(out), gene=rowData(out)$gene_id)
+  expect_equal(colnames(t2g), c("tx","gene"))
+
+})
+
+test_that("flattenSingleValuedLists() only flattens single-valued List columns", {
+
+  library(S4Vectors)
+  df <- DataFrame(
+    a = CharacterList("x", character(0), "y"),
+    b = CharacterList("x", c("y","z"), "w"),
+    c = 1:3
+  )
+  out <- flattenSingleValuedLists(df)
+  expect_identical(out$a, c("x", NA, "y"))
+  expect_s4_class(out$b, "CharacterList")
+  expect_identical(out$c, 1:3)
+
+})

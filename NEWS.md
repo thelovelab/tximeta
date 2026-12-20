@@ -1,3 +1,20 @@
+# tximeta 1.33.1
+
+* `updateMetadata()` now returns `gene_id` (and other single-valued list
+  columns from TxDb-based matches) as a character vector rather than a
+  `CharacterList`. Previously `data.frame(tx=..., gene=mcols(se)$gene_id)`
+  silently expanded the list column, giving a wrong `tx2gene`. Output of
+  `tximeta()` is unchanged (`gene_id` in `rowRanges` remains a `CharacterList`).
+* Fix bug in `updateMetadata()` where the function failed with
+  `object 'rowdata' not found` if the first index in `order` had no
+  matching transcripts (e.g. an unrecognized annotated digest), even when
+  `txpData` was provided. Unrecognized indices now print a single message.
+* Fix bug in `updateMetadata()` where a `txpData` (or registry data) with a
+  single metadata column was silently dropped.
+* The error message when `metadata(se)$txomeInfo` is missing no longer
+  says `importData()` is unsupported, and explains how to summarize
+  `updateMetadata()` output to gene level with `tx2gene`.
+
 # tximeta 1.32.0
 
 * `importData()` now supports `type="salmon"` for mixed reference

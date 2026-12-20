@@ -294,7 +294,9 @@ inspectDigests <- function(
 #' names in GENCODE
 #'
 #' @return a _SummarizedExperiment_ with new `rowData`,
-#' or a _RangedSummarizedExperiment_ with new metadata
+#' or a _RangedSummarizedExperiment_ with new metadata.
+#' List-type columns from the registries with at most one value per transcript
+#' (e.g. `gene_id` from a TxDb) are returned as atomic vectors.
 #'
 #' @examples
 #' 
@@ -384,6 +386,7 @@ updateMetadata <- function(
           paste0("--", i, ": no transcript metadata found\n"),
           "  consider using `linkedTxome`, or `linkedTxpData` (see man pages)"
         )
+        next
       }
 
       # for the txpData-provided information..
@@ -420,7 +423,7 @@ updateMetadata <- function(
         " transcripts"
       ))
       idx_txps <- match(matches, names_txps) # index of the matches in the ranges
-      txpDataToAdd <- txpDataToAdd[idx_txps, ] # put in order of matches
+      txpDataToAdd <- txpDataToAdd[idx_txps, , drop=FALSE] # put in order of matches
       
       # later in the function, ranges will be added
       if (ranges) {
@@ -437,13 +440,12 @@ updateMetadata <- function(
       }
       # add in the metadata to the matching rows, and the index name
       rowdata <- mergeTxpDataIntoRowData(rowdata, txpDataToAdd, matches, indexName=i)
+      # finally add the newly updated rowdata back to the SE
+      SummarizedExperiment::rowData(se) <- rowdata
     } else {
       # matches of the transcripts from various sources to the rows of SE was 0
       message(paste0("--", i, ": no matching transcripts"))
     }
-
-    # finally add the newly updated rowdata back to the SE
-    SummarizedExperiment::rowData(se) <- rowdata
 
     # go to next index...
   }
@@ -520,5 +522,23 @@ getTxpsFromTxome <- function(txomeInfo) {
     loadpath <- bfcrpath(bfc, rnames = txpDataName)
     txps <- readRDS(loadpath)
   }
+  # e.g. TxDb gives `gene_id` as a CharacterList, with one gene per transcript
+  mcols(txps) <- flattenSingleValuedLists(mcols(txps))
   txps
+}
+
+# turn List columns (e.g. CharacterList) with at most one element per row
+# into atomic vectors (empty elements become NA); multi-valued columns are kept
+flattenSingleValuedLists <- function(df) {
+  for (col in colnames(df)) {
+    x <- df[[col]]
+    if (is(x, "List") && all(lengths(x) <= 1)) {
+      vals <- unlist(x, use.names=FALSE)
+      # NA of the same type as the values, then fill in non-empty rows
+      out <- vals[rep(NA_integer_, length(x))]
+      out[lengths(x) == 1] <- vals
+      df[[col]] <- out
+    }
+  }
+  df
 }
