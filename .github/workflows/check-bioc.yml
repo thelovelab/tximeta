@@ -254,6 +254,11 @@ jobs:
           }
           bad <- unsatisfied()
           if (length(bad)) {
+            ## Retry from the main CRAN server, as the cloud mirror used in the
+            ## earlier passes can have stale/broken entries for some packages
+            repos <- getOption("repos")
+            repos["CRAN"] <- "https://cran.r-project.org"
+            options(repos = repos)
             message("Installing/upgrading: ", paste(bad, collapse = ", "))
             BiocManager::install(bad, ask = FALSE, update = FALSE, force = TRUE)
             bad <- unsatisfied()
