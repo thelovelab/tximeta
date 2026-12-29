@@ -1,5 +1,73 @@
 # Changelog
 
+## tximeta 1.33.1
+
+- `summarizeToGene()` now works on the output of
+  [`importData()`](https://thelovelab.github.io/tximeta/reference/importData.md) +
+  [`updateMetadata()`](https://thelovelab.github.io/tximeta/reference/updateMetadata.md):
+  with no `txomeInfo` in the metadata, the `gene_id` column of `rowData`
+  is used as `tx2gene` (transcripts with `NA` gene are not used). If the
+  object has `rowRanges`, gene ranges are derived from the transcript
+  ranges (`assignRanges="range"` or `"abundant"`); genes with
+  transcripts on more than one chromosome or strand are dropped with a
+  warning.
+- [`updateMetadata()`](https://thelovelab.github.io/tximeta/reference/updateMetadata.md)
+  now returns `gene_id` (and other single-valued list columns from
+  TxDb-based matches) as a character vector rather than a
+  `CharacterList`. Previously
+  `data.frame(tx=..., gene=mcols(se)$gene_id)` silently expanded the
+  list column, giving a wrong `tx2gene`. Output of
+  [`tximeta()`](https://thelovelab.github.io/tximeta/reference/tximeta.md)
+  is unchanged (`gene_id` in `rowRanges` remains a `CharacterList`).
+- Fix bug in
+  [`updateMetadata()`](https://thelovelab.github.io/tximeta/reference/updateMetadata.md)
+  where the function failed with `object 'rowdata' not found` if the
+  first index in `order` had no matching transcripts (e.g. an
+  unrecognized annotated digest), even when `txpData` was provided.
+  Unrecognized indices now print a single message.
+- Fix bug in
+  [`updateMetadata()`](https://thelovelab.github.io/tximeta/reference/updateMetadata.md)
+  where a `txpData` (or registry data) with a single metadata column was
+  silently dropped.
+- The error message when `metadata(se)$txomeInfo` is missing no longer
+  says
+  [`importData()`](https://thelovelab.github.io/tximeta/reference/importData.md)
+  is unsupported, and explains how to summarize
+  [`updateMetadata()`](https://thelovelab.github.io/tximeta/reference/updateMetadata.md)
+  output to gene level with `tx2gene`.
+
+## tximeta 1.32.0
+
+- [`importData()`](https://thelovelab.github.io/tximeta/reference/importData.md)
+  now supports `type="salmon"` for mixed reference transcript workflows,
+  where *salmon* quantifies against an index that combines annotated
+  (e.g. GENCODE, Ensembl) and novel (e.g. *de novo* assembled)
+  transcripts. Because *salmon* does not record per-sub-index digests
+  itself, a companion Snakemake rule
+  ([thelovelab/salmon-with-mixed-ref](https://github.com/thelovelab/salmon-with-mixed-ref))
+  computes them at index time, and the new `mixedDigest` argument points
+  [`importData()`](https://thelovelab.github.io/tximeta/reference/importData.md)
+  to the resulting JSON file. This brings *salmon* users the same
+  provenance tracking previously available only for *oarfish*: the
+  annotated portion of a combined index is still recognized, so
+  [`inspectDigests()`](https://thelovelab.github.io/tximeta/reference/inspectDigests.md)
+  and
+  [`updateMetadata()`](https://thelovelab.github.io/tximeta/reference/updateMetadata.md)
+  can attach transcript and gene metadata automatically. See the “How it
+  works” section of the README and the “Mixed reference transcripts”
+  section (subsection “salmon mixed reference”) of the vignette.
+- New argument `gencode_gtf_prefix` in
+  [`tximeta()`](https://thelovelab.github.io/tximeta/reference/tximeta.md)
+  to specify a non-default GENCODE GTF, e.g. `"primary_assembly"` or
+  `"basic"`.
+- Support for GENCODE 50 (H.s.), M39 (M.m.), and Ensembl 116.
+- Bug fixes in
+  [`updateMetadata()`](https://thelovelab.github.io/tximeta/reference/updateMetadata.md)
+  (`prefer` argument now respected, missing character columns filled
+  with `NA`) and in `checkViaAHub()`.
+- Tests and vignette updated for the reduced tximportData (\>= 1.41.1).
+- Added contributing guidelines (CONTRIBUTING.md) and updated diagrams.
+
 ## tximeta 1.31.9
 
 - Fix bug where

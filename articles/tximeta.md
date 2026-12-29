@@ -149,8 +149,8 @@ is particular to the vignette code.**
     ## Prepare the 'metadata' data frame ... OK
     ## Make the TxDb object ...
 
-    ## Warning in .makeTxDb_normarg_chrominfo(chrominfo): genome version information
-    ## is not available for this TxDb object
+    ## Warning in .normarg_makeTxDb_metadata(metadata, chrominfo$genome): genome
+    ## assembly is not available for this TxDb object
 
     ## OK
     ## generating transcript ranges
@@ -348,7 +348,7 @@ we can retrieve and use in our R session:
 \
 `edb`` ``<-`` `[`retrieveDb`](https://thelovelab.github.io/tximeta/reference/retrieveDb.md)`(``se``)`
 
-    ## loading existing TxDb created: 2026-10-25 20:43:30
+    ## loading existing TxDb created: 2026-12-29 23:10:22
 
 \
 [`class`](https://rdrr.io/r/base/class.html)`(``edb``)`
@@ -385,7 +385,7 @@ particular transcript).
 \
 `se.exons`` ``<-`` `[`addExons`](https://thelovelab.github.io/tximeta/reference/addExons.md)`(``se``)`
 
-    ## loading existing TxDb created: 2026-10-25 20:43:30
+    ## loading existing TxDb created: 2026-12-29 23:10:22
 
     ## generating exon ranges
 
@@ -435,7 +435,7 @@ table which is passed to `tximport`.
 \
 `gse`` ``<-`` ``summarizeToGene``(``se``)`
 
-    ## loading existing TxDb created: 2026-10-25 20:43:30
+    ## loading existing TxDb created: 2026-12-29 23:10:22
 
     ## obtaining transcript-to-gene mapping from database
 
@@ -560,14 +560,14 @@ begin a differential expression analysis with genewise counts.
 [`suppressPackageStartupMessages`](https://rdrr.io/r/base/message.html)`(`[`library`](https://rdrr.io/r/base/library.html)`(`[`DESeq2`](https://github.com/thelovelab/DESeq2)`)``)`\
 `# here there is a single sample so we use ~1.`\
 `# expect a warning that there is only a single sample...`\
-[`suppressWarnings`](https://rdrr.io/r/base/warning.html)`(``{``dds`` ``<-`` `[`DESeqDataSet`](https://rdrr.io/pkg/DESeq2/man/DESeqDataSet.html)`(``gse``, ``~``1``)``}``)`\
+[`suppressWarnings`](https://rdrr.io/r/base/warning.html)`(``{``dds`` ``<-`` `[`DESeqDataSet`](https://thelovelab.github.io/DESeq2/reference/DESeqDataSet.html)`(``gse``, ``~``1``)``}``)`\
 `# ... see DESeq2 vignette`
 
 The following code demonstrates how build a *DGEList* object for use
 with *edgeR* or *limma-voom*.
 
 \
-[`suppressPackageStartupMessages`](https://rdrr.io/r/base/message.html)`(`[`library`](https://rdrr.io/r/base/library.html)`(`[`edgeR`](https://bioinf.wehi.edu.au/edgeR/)`)``)`\
+[`suppressPackageStartupMessages`](https://rdrr.io/r/base/message.html)`(`[`library`](https://rdrr.io/r/base/library.html)`(`[`edgeR`](https://github.com/SmythLab/edgeR)`)``)`\
 `y`` ``<-`` `[`DGEListFromTximeta`](https://rdrr.io/pkg/edgeR/man/DGEListFromTximport.html)`(``gse``)`\
 `# ... see edgeR or limma User's Guide for further steps`
 
@@ -632,7 +632,7 @@ The following information is attached to the *SummarizedExperiment* by
     ##  $ salmon_version                                        : chr "0.14.1"
     ##  $ samp_type                                             : chr "none"
     ##  $ opt_type                                              : chr "vb"
-    ##  $ quant_errors                                          :List of 1
+    ##  $ quant_errors                                          : List of 1
     ##   ..$ : list()
     ##  $ num_libraries                                         : int 1
     ##  $ library_types                                         : chr "ISR"
@@ -671,7 +671,7 @@ The following information is attached to the *SummarizedExperiment* by
     ##  $ organism     : chr "Drosophila melanogaster"
     ##  $ release      : chr "98"
     ##  $ genome       : chr "BDGP6.22"
-    ##  $ fasta        :List of 1
+    ##  $ fasta        : List of 1
     ##   ..$ : chr [1:2] "ftp://ftp.ensembl.org/pub/release-98/fasta/drosophila_melanogaster/cdna/Drosophila_melanogaster.BDGP6.22.cdna.all.fa.gz" "ftp://ftp.ensembl.org/pub/release-98/fasta/drosophila_melanogaster/ncrna/Drosophila_melanogaster.BDGP6.22.ncrna.fa.gz"
     ##  $ gtf          : chr "/__w/_temp/Library/tximportData/extdata/salmon_dm/Drosophila_melanogaster.BDGP6.22.98.gtf.gz"
     ##  $ sha256       : chr "7ba5e9597796ea86cf11ccf6635ca88fbc37c2848d38083c23986aa2c6a21eae"
@@ -684,15 +684,15 @@ The following information is attached to the *SummarizedExperiment* by
 [`str`](https://rdrr.io/r/utils/str.html)`(`[`metadata`](https://rdrr.io/pkg/S4Vectors/man/Annotated-class.html)`(``se``)``[[``"tximetaInfo"``]``]``)`
 
     ## List of 3
-    ##  $ version   :Classes 'package_version', 'numeric_version'  hidden list of 1
-    ##   ..$ : int [1:3] 1 31 10
+    ##  $ version   : Classes 'package_version', 'numeric_version'  hidden list of 1
+    ##   ..$ : int [1:3] 1 33 1
     ##  $ type      : chr "salmon"
-    ##  $ importTime: POSIXct[1:1], format: "2026-10-25 20:43:21"
+    ##  $ importTime: POSIXct[1:1], format: "2026-12-29 23:10:14"
 
 \
 [`str`](https://rdrr.io/r/utils/str.html)`(`[`metadata`](https://rdrr.io/pkg/S4Vectors/man/Annotated-class.html)`(``se``)``[[``"txdbInfo"``]``]``)`
 
-    ##  Named chr [1:12] "TxDb" "GenomicFeatures" ...
+    ## Named chr [1:12] "TxDb" "GenomicFeatures" ...
     ##  - attr(*, "names")= chr [1:12] "Db type" "Supporting package" "Data source" "Organism" ...
 
 ## Mixed reference transcripts
@@ -920,8 +920,6 @@ don’t have metadata.
     ## --novel: no transcript metadata found
     ##   consider using `linkedTxome`, or `linkedTxpData` (see man pages)
 
-    ## --novel: no matching transcripts
-
 \
 [`mcols`](https://rdrr.io/pkg/S4Vectors/man/Vector-class.html)`(``se_update``)`
 
@@ -997,8 +995,6 @@ transcript labelled with `index="user"`.
 
     ## --novel: no transcript metadata found
     ##   consider using `linkedTxome`, or `linkedTxpData` (see man pages)
-
-    ## --novel: no matching transcripts
 
     ## --user: adding metadata for 11000 transcripts
 
@@ -1285,7 +1281,7 @@ itself and an `indexName`.
 
     ## reading digest from indexDir: .../Dm.BDGP6.22.98.plus_salmon-0.14.1
 
-    ## writing linkedTxome to /tmp/Rtmpuh70L7/Dm.BDGP6.22.98.plus_salmon-0.14.1.json
+    ## writing linkedTxome to /tmp/Rtmpf2gkXi/Dm.BDGP6.22.98.plus_salmon-0.14.1.json
 
     ## saving linkedTxome in bfc
 
@@ -1321,8 +1317,8 @@ the annotation source, and not easily avoided by `tximeta`.
     ## Prepare the 'metadata' data frame ... OK
     ## Make the TxDb object ...
 
-    ## Warning in .makeTxDb_normarg_chrominfo(chrominfo): genome version information
-    ## is not available for this TxDb object
+    ## Warning in .normarg_makeTxDb_metadata(metadata, chrominfo$genome): genome
+    ## assembly is not available for this TxDb object
 
     ## OK
     ## generating transcript ranges
@@ -1413,15 +1409,15 @@ table!
     ## # A tibble: 9 × 10
     ##   rid   rname create_time access_time rpath rtype fpath last_modified_time etag 
     ##   <chr> <chr> <chr>       <chr>       <chr> <chr> <chr>              <dbl> <chr>
-    ## 1 BFC1  link… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 2 BFC2  Dros… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 3 BFC3  txpR… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 4 BFC4  exon… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 5 BFC5  gene… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 6 BFC6  txpd… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 7 BFC7  link… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 8 BFC8  Dros… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 9 BFC9  txpR… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
+    ## 1 BFC1  link… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 2 BFC2  Dros… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 3 BFC3  txpR… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 4 BFC4  exon… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 5 BFC5  gene… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 6 BFC6  txpd… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 7 BFC7  link… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 8 BFC8  Dros… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 9 BFC9  txpR… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
     ## # ℹ 1 more variable: expires <dbl>
 
 \
@@ -1432,14 +1428,14 @@ table!
     ## # A tibble: 8 × 10
     ##   rid   rname create_time access_time rpath rtype fpath last_modified_time etag 
     ##   <chr> <chr> <chr>       <chr>       <chr> <chr> <chr>              <dbl> <chr>
-    ## 1 BFC2  Dros… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 2 BFC3  txpR… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 3 BFC4  exon… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 4 BFC5  gene… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 5 BFC6  txpd… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 6 BFC7  link… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 7 BFC8  Dros… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 8 BFC9  txpR… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
+    ## 1 BFC2  Dros… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 2 BFC3  txpR… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 3 BFC4  exon… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 4 BFC5  gene… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 5 BFC6  txpd… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 6 BFC7  link… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 7 BFC8  Dros… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 8 BFC9  txpR… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
     ## # ℹ 1 more variable: expires <dbl>
 
 ## Loading *linkedTxome* JSON files
@@ -1474,8 +1470,8 @@ GTF or not, and assembles the appropriate object on the user’s behalf.
     ## 1 
     ## found matching linkedTxome:
     ## [ LocalEnsembl - Drosophila melanogaster - release 98 ]
-    ## loading existing TxDb created: 2026-10-25 20:44:04
-    ## loading existing transcript ranges created: 2026-10-25 20:44:05
+    ## loading existing TxDb created: 2026-12-29 23:10:55
+    ## loading existing transcript ranges created: 2026-12-29 23:10:55
 
     ## Warning in checkAssays2Txps(assays, txps): 
     ## 
@@ -1509,15 +1505,15 @@ table!
     ## # A tibble: 9 × 10
     ##   rid   rname create_time access_time rpath rtype fpath last_modified_time etag 
     ##   <chr> <chr> <chr>       <chr>       <chr> <chr> <chr>              <dbl> <chr>
-    ## 1 BFC2  Dros… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 2 BFC3  txpR… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 3 BFC4  exon… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 4 BFC5  gene… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 5 BFC6  txpd… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 6 BFC7  link… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 7 BFC8  Dros… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 8 BFC9  txpR… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 9 BFC10 link… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
+    ## 1 BFC2  Dros… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 2 BFC3  txpR… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 3 BFC4  exon… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 4 BFC5  gene… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 5 BFC6  txpd… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 6 BFC7  link… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 7 BFC8  Dros… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 8 BFC9  txpR… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 9 BFC10 link… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
     ## # ℹ 1 more variable: expires <dbl>
 
 \
@@ -1528,14 +1524,14 @@ table!
     ## # A tibble: 8 × 10
     ##   rid   rname create_time access_time rpath rtype fpath last_modified_time etag 
     ##   <chr> <chr> <chr>       <chr>       <chr> <chr> <chr>              <dbl> <chr>
-    ## 1 BFC2  Dros… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 2 BFC3  txpR… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 3 BFC4  exon… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 4 BFC5  gene… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 5 BFC6  txpd… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 6 BFC7  link… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 7 BFC8  Dros… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
-    ## 8 BFC9  txpR… 2026-10-25… 2026-10-25… /tmp… rela… 182f…                 NA NA   
+    ## 1 BFC2  Dros… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 2 BFC3  txpR… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 3 BFC4  exon… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 4 BFC5  gene… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 5 BFC6  txpd… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 6 BFC7  link… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 7 BFC8  Dros… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
+    ## 8 BFC9  txpR… 2026-12-29… 2026-12-29… /tmp… rela… 2f20…                 NA NA   
     ## # ℹ 1 more variable: expires <dbl>
 
 ## alevin details
@@ -1597,134 +1593,133 @@ and other individuals in the community:
 
     ## ─ Session info ───────────────────────────────────────────────────────────────
     ##  setting  value
-    ##  version  R version 4.6.1 (2026-06-24)
-    ##  os       Ubuntu 24.04.5 LTS
+    ##  version  R Under development (unstable) (2026-12-28 r91183)
+    ##  os       Ubuntu 26.04.1 LTS
     ##  system   x86_64, linux-gnu
     ##  ui       X11
     ##  language en
     ##  collate  en_US.UTF-8
     ##  ctype    en_US.UTF-8
     ##  tz       UTC
-    ##  date     2026-10-25
-    ##  pandoc   3.12.1 @ /usr/bin/ (via rmarkdown)
-    ##  quarto   1.10.19 @ /usr/local/bin/quarto
+    ##  date     2026-12-29
+    ##  pandoc   3.15 @ /usr/bin/ (via rmarkdown)
+    ##  quarto   1.11.10 @ /usr/local/bin/quarto
     ## 
     ## ─ Packages ───────────────────────────────────────────────────────────────────
     ##  package              * version    date (UTC) lib source
-    ##  abind                  1.4-8      2024-09-12 [1] RSPM (R 4.6.0)
-    ##  AnnotationDbi        * 1.75.2     2026-07-21 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  AnnotationFilter       1.37.0     2026-04-28 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  AnnotationHub          4.3.3      2026-10-23 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  Biobase              * 2.73.2     2026-07-29 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  BiocBaseUtils          1.15.1     2026-05-10 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  BiocFileCache        * 3.3.0      2026-04-28 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  BiocGenerics         * 0.59.12    2026-08-11 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  BiocIO                 1.23.3     2026-04-29 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  BiocManager            1.30.27    2025-11-14 [2] CRAN (R 4.6.1)
-    ##  BiocParallel           1.47.0     2026-04-28 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  BiocVersion            3.24.0     2026-04-28 [2] Bioconductor 3.24 (R 4.6.1)
-    ##  biomaRt                2.69.3     2026-09-20 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  Biostrings             2.81.9     2026-09-06 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  bit                    4.6.0      2025-03-06 [1] RSPM (R 4.6.0)
-    ##  bit64                  4.8.6      2026-09-01 [1] RSPM (R 4.6.0)
-    ##  bitops                 1.1-0      2026-07-30 [1] RSPM (R 4.6.0)
-    ##  blob                   1.3.0      2026-01-14 [1] RSPM (R 4.6.0)
-    ##  bslib                  0.12.0     2026-08-04 [2] RSPM (R 4.6.0)
-    ##  cachem                 1.1.0      2024-05-16 [2] RSPM (R 4.6.0)
-    ##  cigarillo              1.3.1      2026-07-13 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  cli                    3.6.6      2026-04-09 [2] RSPM (R 4.6.0)
-    ##  codetools              0.2-20     2024-03-31 [3] CRAN (R 4.6.1)
-    ##  crayon                 1.5.3      2024-06-20 [2] RSPM (R 4.6.0)
-    ##  curl                   8.1.0      2026-10-14 [2] RSPM (R 4.6.0)
-    ##  DBI                    1.3.0      2026-02-25 [1] RSPM (R 4.6.0)
-    ##  dbplyr               * 2.6.0      2026-06-17 [1] RSPM (R 4.6.0)
-    ##  DelayedArray           0.39.8     2026-09-30 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  desc                   1.4.3      2023-12-10 [2] RSPM (R 4.6.0)
-    ##  devtools             * 2.5.2      2026-04-30 [2] RSPM (R 4.6.0)
-    ##  digest                 0.6.39     2025-11-19 [2] RSPM (R 4.6.0)
-    ##  dplyr                  1.2.1      2026-04-03 [1] RSPM (R 4.6.0)
-    ##  edgeR                * 4.99.10    2026-10-18 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  ellipsis               0.3.3      2026-04-04 [2] RSPM (R 4.6.0)
-    ##  ensembldb              2.37.3     2026-06-07 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  evaluate               1.0.5      2025-08-27 [2] RSPM (R 4.6.0)
-    ##  fastmap                1.2.0      2024-05-15 [2] RSPM (R 4.6.0)
-    ##  filelock               1.0.3      2023-12-11 [1] RSPM (R 4.6.0)
-    ##  fs                     2.1.0      2026-04-18 [2] RSPM (R 4.6.0)
-    ##  generics             * 0.1.4      2025-05-09 [1] RSPM (R 4.6.0)
-    ##  GenomeInfoDb           1.49.1     2026-05-24 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  GenomicAlignments      1.49.2     2026-09-02 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  GenomicFeatures      * 1.65.0     2026-04-28 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  GenomicRanges        * 1.65.4     2026-09-02 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  glue                   1.8.1      2026-04-17 [2] RSPM (R 4.6.0)
-    ##  hms                    1.1.4      2025-10-17 [1] RSPM (R 4.6.0)
-    ##  htmltools              0.5.9      2025-12-04 [2] RSPM (R 4.6.0)
-    ##  htmlwidgets            1.6.4      2023-12-06 [2] RSPM (R 4.6.0)
-    ##  httr                   1.4.9      2026-09-01 [1] RSPM (R 4.6.0)
-    ##  httr2                  1.3.0      2026-07-13 [2] RSPM (R 4.6.0)
-    ##  IRanges              * 2.47.5     2026-08-27 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  jquerylib              0.1.4      2021-04-26 [2] RSPM (R 4.6.0)
-    ##  jsonlite               2.0.0      2025-03-27 [2] RSPM (R 4.6.0)
-    ##  KEGGREST               1.53.6     2026-07-23 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  knitr                  1.52       2026-09-06 [2] RSPM (R 4.6.0)
-    ##  lattice                0.23-1     2026-08-12 [2] RSPM (R 4.6.1)
-    ##  lazyeval               0.2.3      2026-04-04 [1] RSPM (R 4.6.0)
-    ##  lifecycle              1.0.5      2026-01-08 [2] RSPM (R 4.6.0)
-    ##  limma                * 3.99.3     2026-10-22 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  locfit                 1.5-9.12   2025-03-05 [1] RSPM (R 4.6.0)
-    ##  magrittr               2.0.5      2026-04-04 [2] RSPM (R 4.6.0)
-    ##  Matrix                 1.7-6      2026-07-25 [2] RSPM (R 4.6.1)
-    ##  MatrixGenerics       * 1.25.0     2026-04-28 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  matrixStats          * 1.5.0      2025-01-07 [1] RSPM (R 4.6.0)
-    ##  memoise                2.0.1      2021-11-26 [2] RSPM (R 4.6.0)
-    ##  org.Dm.eg.db         * 3.22.0     2026-07-20 [1] Bioconductor
-    ##  otel                   0.2.0      2025-08-29 [2] RSPM (R 4.6.0)
-    ##  pillar                 1.11.1     2025-09-17 [2] RSPM (R 4.6.0)
-    ##  pkgbuild               1.4.8      2025-05-26 [2] RSPM (R 4.6.0)
-    ##  pkgconfig              2.0.3      2019-09-22 [2] RSPM (R 4.6.0)
-    ##  pkgdown                2.2.1.9000 2026-10-25 [1] Github (r-lib/pkgdown@f69b62a)
-    ##  pkgload                1.5.3      2026-06-15 [2] RSPM (R 4.6.0)
-    ##  png                    0.1-9      2026-03-15 [1] RSPM (R 4.6.0)
-    ##  prettyunits            1.2.0      2023-09-24 [2] RSPM (R 4.6.0)
-    ##  progress               1.2.3      2023-12-06 [1] RSPM (R 4.6.0)
-    ##  ProtGenerics           1.45.0     2026-04-28 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  purrr                  1.2.2      2026-04-10 [2] RSPM (R 4.6.0)
-    ##  R6                     2.6.1      2025-02-15 [2] RSPM (R 4.6.0)
-    ##  ragg                   1.5.2      2026-03-23 [2] RSPM (R 4.6.0)
-    ##  rappdirs               0.3.4      2026-01-17 [2] RSPM (R 4.6.0)
-    ##  RCurl                  1.98-1.20  2026-08-21 [1] RSPM (R 4.6.0)
-    ##  restfulr               0.0.17     2026-06-11 [1] RSPM (R 4.6.0)
-    ##  rjson                  0.2.23     2024-09-16 [1] RSPM (R 4.6.0)
-    ##  rlang                  1.3.0      2026-07-05 [2] RSPM (R 4.6.0)
-    ##  rmarkdown              2.32       2026-09-01 [2] RSPM (R 4.6.0)
-    ##  Rsamtools              2.29.0     2026-04-28 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  RSQLite                3.53.3     2026-06-30 [1] RSPM (R 4.6.0)
-    ##  rtracklayer            1.73.0     2026-04-28 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  S4Arrays               1.13.2     2026-09-30 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  S4Vectors            * 0.51.10    2026-09-16 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  sass                   0.4.10     2025-04-11 [2] RSPM (R 4.6.0)
-    ##  Seqinfo              * 1.3.2      2026-08-27 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  sessioninfo            1.2.4      2026-06-04 [2] RSPM (R 4.6.0)
-    ##  SparseArray            1.13.4     2026-09-30 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  statmod                1.5.2      2026-05-17 [1] RSPM (R 4.6.0)
-    ##  stringi                1.8.9      2026-08-04 [2] RSPM (R 4.6.0)
-    ##  stringr                1.6.0      2025-11-04 [1] RSPM (R 4.6.0)
-    ##  SummarizedExperiment * 1.43.0     2026-04-28 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  systemfonts            1.3.2      2026-03-05 [2] RSPM (R 4.6.0)
-    ##  textshaping            1.0.5      2026-03-06 [2] RSPM (R 4.6.0)
-    ##  tibble                 3.3.1      2026-01-11 [2] RSPM (R 4.6.0)
-    ##  tidyselect             1.2.1      2024-03-11 [1] RSPM (R 4.6.0)
-    ##  txdbmaker              1.9.0      2026-04-28 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  tximeta              * 1.31.10    2026-10-25 [1] Bioconductor
-    ##  tximport               1.41.1     2026-09-29 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  UCSC.utils             1.9.0      2026-04-28 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  usethis              * 3.2.2      2026-09-10 [2] RSPM (R 4.6.0)
-    ##  utf8                   1.2.6      2025-06-08 [2] RSPM (R 4.6.0)
-    ##  vctrs                  0.7.3      2026-04-11 [2] RSPM (R 4.6.0)
-    ##  withr                  3.0.3      2026-06-19 [2] RSPM (R 4.6.0)
-    ##  xfun                   0.62       2026-10-16 [2] RSPM (R 4.6.0)
-    ##  XML                    3.99-0.25  2026-09-27 [1] RSPM (R 4.6.0)
-    ##  XVector                0.53.0     2026-04-28 [1] Bioconductor 3.24 (R 4.6.1)
-    ##  yaml                   2.3.12     2025-12-10 [2] RSPM (R 4.6.0)
+    ##  abind                  1.4-8      2024-09-12 [1] CRAN (R 4.7.0)
+    ##  AnnotationDbi        * 1.77.1     2026-11-26 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  AnnotationFilter       1.39.0     2026-11-23 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  AnnotationHub          4.5.1      2026-12-14 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  Biobase              * 2.75.1     2026-12-02 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  BiocBaseUtils          1.17.0     2026-11-23 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  BiocFileCache        * 3.5.0      2026-11-23 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  BiocGenerics         * 0.61.1     2026-12-01 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  BiocIO                 1.25.0     2026-11-23 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  BiocManager            1.30.28    2026-12-19 [2] CRAN (R 4.7.0)
+    ##  BiocParallel           1.49.2     2026-12-15 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  BiocVersion            3.25.1     2026-12-29 [2] Bioconductor
+    ##  biomaRt                2.71.4     2026-12-21 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  Biostrings             2.83.1     2026-11-25 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  bit                    4.6.0      2025-03-06 [1] CRAN (R 4.7.0)
+    ##  bit64                  4.8.6      2026-09-01 [1] CRAN (R 4.7.0)
+    ##  bitops                 1.1-0      2026-07-30 [1] CRAN (R 4.7.0)
+    ##  blob                   1.3.0      2026-01-14 [1] CRAN (R 4.7.0)
+    ##  bslib                  0.12.0     2026-08-04 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  cachem                 1.1.0      2024-05-16 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  cigarillo              1.5.0      2026-11-23 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  cli                    3.6.6      2026-04-09 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  codetools              0.2-20     2024-03-31 [3] CRAN (R 4.7.0)
+    ##  crayon                 1.5.3      2024-06-20 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  curl                   8.3.0      2026-12-12 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  DBI                    1.4.0      2026-11-30 [1] CRAN (R 4.7.0)
+    ##  dbplyr               * 2.6.1      2026-12-15 [1] CRAN (R 4.7.0)
+    ##  DelayedArray           0.41.0     2026-11-23 [1] Bioconductor 3.25 (R 4.7.0)
+    ##  desc                   1.4.3      2023-12-10 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  devtools             * 2.5.2      2026-04-30 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  digest                 0.6.39     2025-11-19 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  dplyr                  1.2.1      2026-04-03 [1] CRAN (R 4.7.0)
+    ##  edgeR                * 5.1.3      2026-12-07 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  ellipsis               0.3.3      2026-04-04 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  ensembldb              2.39.0     2026-12-15 [1] Bioconductor 3.25 (R 4.7.0)
+    ##  evaluate               1.0.5      2025-08-27 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  fastmap                1.2.0      2024-05-15 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  filelock               1.0.3      2023-12-11 [1] CRAN (R 4.7.0)
+    ##  fs                     2.1.0      2026-04-18 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  generics             * 0.1.4      2025-05-09 [1] CRAN (R 4.7.0)
+    ##  GenomeInfoDb           1.51.0     2026-11-24 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  GenomicAlignments      1.51.1     2026-12-02 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  GenomicFeatures      * 1.67.0     2026-12-15 [1] Bioconductor 3.25 (R 4.7.0)
+    ##  GenomicRanges        * 1.67.0     2026-11-23 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  glue                   1.8.1      2026-04-17 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  hms                    1.1.4      2025-10-17 [1] CRAN (R 4.7.0)
+    ##  htmltools              0.5.9      2025-12-04 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  htmlwidgets            1.6.4      2023-12-06 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  httr                   1.4.9      2026-09-01 [1] CRAN (R 4.7.0)
+    ##  httr2                  1.3.0      2026-07-13 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  IRanges              * 2.49.0     2026-11-24 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  jquerylib              0.1.4      2021-04-26 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  jsonlite               2.1.0      2026-12-22 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  KEGGREST               1.55.0     2026-11-23 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  knitr                  1.53       2026-12-23 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  lattice                0.23-1     2026-08-12 [3] CRAN (R 4.7.0)
+    ##  lazyeval               0.2.3      2026-04-04 [1] CRAN (R 4.7.0)
+    ##  lifecycle              1.0.5      2026-01-08 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  limma                * 4.1.5      2026-12-17 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  magrittr               2.0.5      2026-04-04 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  Matrix                 1.7-8      2026-12-14 [3] CRAN (R 4.7.0)
+    ##  MatrixGenerics       * 1.27.0     2026-11-23 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  matrixStats          * 1.6.0      2026-12-14 [1] CRAN (R 4.7.0)
+    ##  memoise                2.0.1      2021-11-26 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  org.Dm.eg.db         * 3.22.0     2026-12-29 [1] Bioconductor
+    ##  otel                   0.3.0      2026-11-07 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  pillar                 1.11.1     2025-09-17 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  pkgbuild               1.4.8      2025-05-26 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  pkgconfig              2.0.3      2019-09-22 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  pkgdown                2.2.1.9000 2026-12-29 [1] Github (r-lib/pkgdown@f69b62a)
+    ##  pkgload                1.5.3      2026-06-15 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  png                    0.1-9      2026-03-15 [1] CRAN (R 4.7.0)
+    ##  prettyunits            1.2.0      2023-09-24 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  progress               1.2.3      2023-12-06 [1] CRAN (R 4.7.0)
+    ##  ProtGenerics           1.47.0     2026-11-23 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  purrr                  1.3.0      2026-12-15 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  R6                     2.6.1      2025-02-15 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  ragg                   1.6.0      2026-12-09 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  rappdirs               0.3.4      2026-01-17 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  RCurl                  1.98-1.20  2026-08-21 [1] CRAN (R 4.7.0)
+    ##  restfulr               0.0.17     2026-06-11 [1] CRAN (R 4.7.0)
+    ##  rjson                  0.2.23     2024-09-16 [1] CRAN (R 4.7.0)
+    ##  rlang                  1.3.0      2026-07-05 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  rmarkdown              2.33       2026-12-22 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  Rsamtools              2.31.1     2026-12-02 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  RSQLite                3.54.1     2026-11-28 [1] CRAN (R 4.7.0)
+    ##  rtracklayer            1.75.1     2026-12-15 [1] Bioconductor 3.25 (R 4.7.0)
+    ##  S4Arrays               1.15.6     2026-12-27 [1] Bioconductor 3.25 (R 4.7.0)
+    ##  S4Vectors            * 0.53.2     2026-12-23 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  sass                   0.5.0      2026-11-20 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  Seqinfo              * 1.5.0      2026-11-24 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  sessioninfo            1.2.4      2026-06-04 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  SparseArray            1.15.0     2026-11-24 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  statmod                1.5.3      2026-12-15 [1] CRAN (R 4.7.0)
+    ##  stringi                1.8.9      2026-08-04 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  stringr                1.6.0      2025-11-04 [1] CRAN (R 4.7.0)
+    ##  SummarizedExperiment * 1.45.1     2026-12-21 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  systemfonts            1.3.6      2026-12-11 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  textshaping            1.1.0      2026-11-20 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  tibble                 3.3.1      2026-01-11 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  tidyselect             1.2.1      2024-03-11 [1] CRAN (R 4.7.0)
+    ##  txdbmaker              1.11.3     2026-12-23 [1] Bioconductor 3.25 (R 4.7.0)
+    ##  tximeta              * 1.33.1     2026-12-29 [1] Bioconductor
+    ##  tximport               1.43.0     2026-11-23 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  UCSC.utils             1.11.1     2026-12-14 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  usethis              * 3.2.2      2026-09-10 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  utf8                   1.2.6      2025-06-08 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  vctrs                  0.7.4      2026-12-11 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  withr                  3.0.3      2026-06-19 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  xfun                   0.64       2026-12-17 [2] https://cran.r-universe.dev (R 4.7.0)
+    ##  XML                    3.99-0.25  2026-09-27 [1] CRAN (R 4.7.0)
+    ##  XVector                0.55.0     2026-11-23 [1] https://bioc.r-universe.dev (R 4.7.0)
+    ##  yaml                   2.3.12     2025-12-10 [2] https://cran.r-universe.dev (R 4.7.0)
     ## 
     ##  [1] /__w/_temp/Library
     ##  [2] /usr/local/lib/R/site-library
@@ -1736,12 +1731,12 @@ and other individuals in the community:
 ## References
 
 Baldoni, Pedro L., Lizhong Chen, Mengbo Li, Yunshun Chen, and Gordon K.
-Smyth. 2025. “Dividing Out Quantification Uncertainty Enables Assessment
+Smyth. 2025. “Dividing out Quantification Uncertainty Enables Assessment
 of Differential Transcript Usage with limma and edgeR.” *Nucleic Acids
 Research* 53 (22): gkaf1305. <https://doi.org/10.1093/nar/gkaf1305>.
 
 Baldoni, Pedro L., Yunshun Chen, Soroor Hediyeh-zadeh, et al. 2024.
-“Dividing Out Quantification Uncertainty Allows Efficient Assessment of
+“Dividing out Quantification Uncertainty Allows Efficient Assessment of
 Differential Transcript Expression with edgeR.” *Nucleic Acids Research*
 52 (3): e13. <https://doi.org/10.1093/nar/gkad1167>.
 
@@ -1755,7 +1750,7 @@ Kingsford. 2017. “Salmon Provides Fast and Bias-Aware Quantification of
 Transcript Expression.” *Nature Methods*.
 <https://doi.org/10.1038/nmeth.4197>.
 
-Rainer, Johannes, Laurent Gatto, and Christian X Weichenberger. 2019.
+Rainer, Johannes, Laurent Gatto, and Christian X. Weichenberger. 2019.
 “ensembldb: an R package to create and use Ensembl-based annotation
 resources.” *Bioinformatics*, January.
 

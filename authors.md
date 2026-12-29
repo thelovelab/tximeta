@@ -11,7 +11,8 @@
 
 - **[Rob Patro](https://combine-lab.github.io/)**. Author, contributor.
 
-- **NIH NHGRI**. Funder.
+- **NIH NHGRI**. Funder.\
+  R01HG009937
 
 - **CZI**. Funder.
 

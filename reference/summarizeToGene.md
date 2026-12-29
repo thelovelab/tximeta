@@ -26,7 +26,10 @@ summarizeToGene(
 
 - object:
 
-  a SummarizedExperiment produced by `tximeta`
+  a SummarizedExperiment produced by `tximeta`, or by
+  [`importData()`](https://thelovelab.github.io/tximeta/reference/importData.md)
+  followed by
+  [`updateMetadata()`](https://thelovelab.github.io/tximeta/reference/updateMetadata.md)
 
 - assignRanges:
 
@@ -60,6 +63,21 @@ summarizeToGene(
 
 a SummarizedExperiment with summarized quantifications and transcript
 IDs as a CharacterList in the `mcols`
+
+## Details
+
+For objects produced by
+[`importData()`](https://thelovelab.github.io/tximeta/reference/importData.md)
+and
+[`updateMetadata()`](https://thelovelab.github.io/tximeta/reference/updateMetadata.md),
+which have no `metadata(object)$txomeInfo`, the `gene_id` column of
+`rowData(object)` is used as the transcript-to-gene mapping (transcripts
+with `NA` gene are not used), unless a `tx2gene` is provided. If the
+object has `rowRanges` (`updateMetadata(..., ranges=TRUE)`), gene ranges
+are derived from the transcript ranges, according to `assignRanges`;
+genes with transcripts on more than one chromosome or strand are
+dropped, with a warning. Otherwise an un-ranged SummarizedExperiment is
+returned.
 
 ## Examples
 
@@ -104,8 +122,8 @@ example(tximeta)
 #> 
 #> found matching linkedTxome:
 #> [ LocalEnsembl - Drosophila melanogaster - release 98 ]
-#> loading existing TxDb created: 2026-10-25 20:42:43
-#> loading existing transcript ranges created: 2026-10-25 20:42:43
+#> loading existing TxDb created: 2026-12-29 23:09:37
+#> loading existing transcript ranges created: 2026-12-29 23:09:37
 #> Warning: 
 #> 
 #> Warning: the annotation is missing some transcripts that were quantified.
@@ -126,7 +144,7 @@ example(tximeta)
 #> tximet> 
 #> tximet> 
 gse <- summarizeToGene(se)
-#> loading existing TxDb created: 2026-10-25 20:42:43
+#> loading existing TxDb created: 2026-12-29 23:09:37
 #> obtaining transcript-to-gene mapping from database
 #> generating gene ranges
 #> assignRanges='range': gene ranges assigned by total range of isoforms

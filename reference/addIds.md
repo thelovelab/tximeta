@@ -94,7 +94,7 @@ example(tximeta)
 #> Prepare the 'metadata' data frame ... 
 #> OK
 #> Make the TxDb object ... 
-#> Warning: genome version information is not available for this TxDb object
+#> Warning: genome assembly is not available for this TxDb object
 #> OK
 #> generating transcript ranges
 #> Warning: 
